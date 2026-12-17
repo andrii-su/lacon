@@ -8,12 +8,17 @@ on:
     types:
       - published
 
+permissions:
+  contents: read
+
 jobs:
   build-skill:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Build lacon.skill
         run: python scripts/build_skill.py
