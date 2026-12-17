@@ -41,3 +41,20 @@ pytest, GitHub Actions, MIT. Copy datoon's CI/pre-commit/release setup.
   auto-LIMIT, caps. Add a test for each rule.
 - Token-budget golden tests guard the north star — keep them green (SPEC §10).
 - Keep a running note of real build decisions/surprises — they become a Pillar-4 article.
+
+## CI security
+
+Checked with Plumber (`plumber analyze`, getplumber.io; CI/CD config only, not code or
+dependency scanning).
+
+- Third-party actions (not `actions/*` or `github/*`) are pinned to a full commit SHA with a
+  `# vX.Y.Z` comment, so a moved tag cannot change what runs. Dependabot
+  (`.github/dependabot.yml`, `github-actions` + `uv`, weekly) bumps the SHA and the comment.
+- `pre-commit` runs through `uvx pre-commit` instead of `pre-commit/action` (Plumber flags that
+  owner as an unauthorized source).
+- Every `actions/checkout` sets `persist-credentials: false`. No job pushes with the persisted
+  token: semantic-release (`@semantic-release/git`) pushes with the `GITHUB_TOKEN` env var.
+- Every workflow declares `permissions:`; default `contents: read`, more only where a job needs
+  it (`release.yml`: contents/issues/pull-requests write; `pages.yml`: pages + id-token).
+- Repo settings the owner must enable in the UI (not files): protect `main` (ruleset or branch
+  protection) and protect tag pattern `*` in Settings -> Rules (Plumber ISSUE-510).
